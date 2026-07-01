@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediTrack ERP - Medicine Inventory Management</title>
+  <style>
+    :root {
+      --surface-0: #f5f5f5;
+      --surface-1: #ececec;
+      --surface-2: #ffffff;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --text-muted: #9ca3af;
+      --text-accent: #7c3aed;
+      --text-success: #16a34a;
+      --text-danger: #dc2626;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --border-accent: #c4b5fd;
+      --border-success: #86efac;
+      --border-danger: #fca5a5;
+      --bg-accent: #f3f0ff;
+      --bg-success: #dcfce7;
+      --bg-danger: #fee2e2;
+      --fill-accent: #7c3aed;
+      --fill-accent-hover: #6d28d9;
+      --fill-danger: #dc2626;
+      --on-accent: #ffffff;
+      --on-danger: #ffffff;
+      --radius: 6px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    input,select,button{font-family:inherit}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .auth-wrap{min-height:580px;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--surface-0)}
+    .acard{background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:16px;padding:26px;width:100%;max-width:350px}
+    .atop{text-align:center;margin-bottom:18px}
+    .atop .ico{font-size:30px;margin-bottom:6px}
+    .atop h2{font-size:17px;font-weight:500;color:var(--text-primary);margin-bottom:2px}
+    .atop p{font-size:12px;color:var(--text-muted)}
+    .hint{background:var(--bg-accent);border:0.5px solid var(--border-accent);border-radius:8px;padding:9px 11px;margin-bottom:14px;font-size:12px;color:var(--text-accent);line-height:1.7}
+    .hint b{font-weight:500}
+    .tabs2{display:flex;background:var(--surface-1);border-radius:8px;padding:3px;margin-bottom:16px}
+    .t2{flex:1;padding:6px;border:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;background:transparent;color:var(--text-secondary)}
+    .t2.on{background:var(--surface-2);color:var(--text-accent)}
+    .fg{margin-bottom:11px}
+    .fg label{display:block;font-size:11px;font-weight:500;color:var(--text-secondary);margin-bottom:3px}
+    .fg input{width:100%;padding:8px 11px;border:0.5px solid var(--border-strong);border-radius:var(--radius);font-size:13px;background:var(--surface-2);color:var(--text-primary);outline:none}
+    .fg input:focus{border-color:var(--border-accent)}
+    .rrow{display:flex;gap:7px;margin-bottom:12px}
+    .ropt{flex:1;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:8px 6px;text-align:center;cursor:pointer;font-size:12px;font-weight:500;color:var(--text-secondary)}
+    .ropt.on{border-color:var(--border-accent);background:var(--bg-accent);color:var(--text-accent)}
+    .ropt .ri{font-size:16px;display:block;margin-bottom:2px}
+    .btn-auth{width:100%;padding:10px;background:var(--fill-accent);color:var(--on-accent);border:none;border-radius:var(--radius);font-weight:500;font-size:13px;cursor:pointer}
+    .btn-auth:hover{background:var(--fill-accent-hover)}
+    .aerr{color:var(--text-danger);font-size:12px;margin-top:8px;text-align:center;min-height:16px}
+    .hdr{background:var(--surface-2);border-bottom:0.5px solid var(--border);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    .hdr-l{display:flex;align-items:center;gap:8px}
+    .hdr-logo{font-size:13px;font-weight:500;color:var(--text-primary)}
+    .live-pill{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-success);background:var(--bg-success);border-radius:20px;padding:2px 7px;border:0.5px solid var(--border-success)}
+    .ldot{width:5px;height:5px;border-radius:50%;background:var(--fill-success);animation:pu 2s infinite}
+    @keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+    .hdr-r{display:flex;align-items:center;gap:8px}
+    .hdr-u{font-size:11px;color:var(--text-secondary);text-align:right}
+    .hdr-u b{display:block;font-size:12px;color:var(--text-primary);font-weight:500}
+    .rb{display:inline-block;padding:1px 6px;border-radius:20px;font-size:10px;font-weight:500;margin-top:1px}
+    .ra{background:#fef9c3;color:#854d0e}
+    .rs{background:var(--bg-success);color:var(--text-success)}
+    .bout{padding:5px 11px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:transparent;color:var(--text-secondary);font-size:12px;cursor:pointer}
+    .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 14px 0}
+    .sc{border-radius:9px;padding:9px 11px;cursor:pointer;border:0.5px solid;transition:opacity .1s}
+    .sc:hover{opacity:.82}
+    .sc .si{font-size:15px;margin-bottom:2px}
+    .sc .sn{font-size:19px;font-weight:500;margin-bottom:1px}
+    .sc .sl{font-size:10px;color:var(--text-muted)}
+    .sc-e{background:#fef2f2;border-color:#fca5a5}.sc-e .sn{color:#dc2626}
+    .sc-c{background:#fff7ed;border-color:#fdba74}.sc-c .sn{color:#ea580c}
+    .sc-w{background:#fffbeb;border-color:#fcd34d}.sc-w .sn{color:#d97706}
+    .sc-o{background:var(--bg-success);border-color:var(--border-success)}.sc-o .sn{color:var(--text-success)}
+    .trow{display:flex;gap:2px;padding:9px 14px 0;overflow-x:auto}
+    .tb{padding:6px 13px;border-radius:7px 7px 0 0;border:none;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+    .tb.on{background:var(--surface-2);color:var(--text-accent);border-bottom-color:var(--fill-accent)}
+    .tb:not(.on){background:var(--surface-1);color:var(--text-secondary)}
+    .panel{background:var(--surface-2);margin:0 14px 14px;border-radius:0 9px 9px 9px;border:0.5px solid var(--border);padding:13px}
+    .toolbar{display:flex;gap:6px;margin-bottom:11px;flex-wrap:wrap;align-items:center}
+    .toolbar input,.toolbar select{padding:6px 10px;border:0.5px solid var(--border-strong);border-radius:var(--radius);font-size:12px;background:var(--surface-2);color:var(--text-primary);outline:none}
+    .toolbar input{flex:1;min-width:130px}
+    .btn-add{padding:6px 13px;background:var(--fill-accent);color:var(--on-accent);border:none;border-radius:var(--radius);font-weight:500;font-size:12px;cursor:pointer;white-space:nowrap}
+    .btn-csv{padding:6px 11px;background:var(--bg-success);color:var(--text-success);border:0.5px solid var(--border-success);border-radius:var(--radius);font-size:12px;cursor:pointer;font-weight:500}
+    .tw{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}
+    thead tr{background:var(--surface-1);border-bottom:0.5px solid var(--border-strong)}
+    th{padding:7px 8px;text-align:left;font-weight:500;color:var(--text-secondary);cursor:pointer;user-select:none;white-space:nowrap;font-size:11px}
+    th:hover{color:var(--text-accent)}
+    td{padding:7px 8px;border-bottom:0.5px solid var(--border);color:var(--text-primary);font-size:12px}
+    tr:last-child td{border-bottom:none}
+    .bc{padding:2px 6px;border-radius:20px;font-size:10px;font-weight:500}
+    .bc-cat{background:var(--bg-accent);color:var(--text-accent)}
+    .bc-loc{background:#fef3c7;color:#92400e}
+    .sbadge{padding:2px 7px;border-radius:20px;font-size:10px;font-weight:500;border:0.5px solid}
+    .ql{color:var(--text-danger);font-weight:500}
+    .qo{color:var(--text-success);font-weight:500}
+    .etr td{text-align:center;padding:34px;color:var(--text-muted);font-size:13px}
+    .ba{padding:3px 7px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:500;border:0.5px solid;margin-right:3px}
+    .ba-s{border-color:#a78bfa;background:#f5f3ff;color:#7c3aed}
+    .ba-e{border-color:var(--border-strong);background:var(--surface-1);color:var(--text-secondary)}
+    .ba-d{border-color:var(--border-danger);background:var(--bg-danger);color:var(--text-danger)}
+    .mbg{background:rgba(0,0,0,.38);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:14px;min-height:380px}
+    .modal{background:var(--surface-2);border-radius:11px;border:0.5px solid var(--border);padding:18px;width:100%;max-width:400px}
+    .modal h3{font-size:14px;font-weight:500;margin-bottom:13px;color:var(--text-primary)}
+    .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .fgrid .full{grid-column:1/-1}
+    .mfg label{font-size:11px;font-weight:500;color:var(--text-secondary);display:block;margin-bottom:3px}
+    .mfg input{width:100%;padding:7px 9px;border:0.5px solid var(--border-strong);border-radius:var(--radius);font-size:13px;background:var(--surface-2);color:var(--text-primary);outline:none}
+    .mfg input:focus{border-color:var(--border-accent)}
+    .ma{display:flex;gap:6px;margin-top:13px;justify-content:flex-end}
+    .btn-c{padding:6px 13px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);color:var(--text-secondary);cursor:pointer;font-size:12px}
+    .btn-sv{padding:6px 15px;background:var(--fill-accent);color:var(--on-accent);border:none;border-radius:var(--radius);font-weight:500;cursor:pointer;font-size:12px}
+    .btn-dl{padding:6px 15px;background:var(--fill-danger);color:var(--on-danger);border:none;border-radius:var(--radius);font-weight:500;cursor:pointer}
+    .btn-sk{padding:6px 15px;background:#7c3aed;color:#fff;border:none;border-radius:var(--radius);font-weight:500;cursor:pointer}
+    .si-box{background:var(--surface-1);border:0.5px solid var(--border);border-radius:7px;padding:9px 11px;margin-bottom:11px}
+    .si-nm{font-weight:500;font-size:13px;color:var(--text-primary)}
+    .si-meta{font-size:11px;color:var(--text-muted);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+    .si-meta b{color:var(--text-secondary)}
+    .sr{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+    .sr label{font-size:12px;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+    .sr input{width:72px;padding:6px 8px;border:0.5px solid var(--border-strong);border-radius:var(--radius);font-size:14px;font-weight:500;text-align:center;background:var(--surface-2);color:var(--text-primary);outline:none}
+    .stot{background:#f5f3ff;border:0.5px solid #ddd6fe;border-radius:7px;padding:8px 11px;font-size:13px;color:#7c3aed;font-weight:500;margin-bottom:4px}
+    .swarn{color:var(--text-danger);font-size:11px;min-height:14px}
+    .sstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}
+    .sst{background:var(--surface-1);border:0.5px solid var(--border);border-radius:8px;padding:9px 11px}
+    .sst .sv{font-size:17px;font-weight:500;color:#7c3aed}
+    .sst .sl{font-size:10px;color:var(--text-muted);margin-top:1px}
+    .exp-tb{display:flex;align-items:center;gap:9px;margin-bottom:11px;flex-wrap:wrap}
+    .exp-tb label{font-size:13px;font-weight:500;color:var(--text-primary)}
+    .exp-tb select{padding:6px 10px;border:0.5px solid var(--border-strong);border-radius:var(--radius);font-size:12px;background:var(--surface-2);color:var(--text-primary)}
+    .exp-em{text-align:center;padding:36px;color:var(--text-muted)}
+    .uc{display:flex;align-items:center;gap:9px;padding:8px 11px;border:0.5px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--surface-1)}
+    .uav{width:32px;height:32px;border-radius:50%;background:var(--bg-accent);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;color:var(--text-accent);flex-shrink:0}
+    .toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--surface-2);border:0.5px solid var(--border-strong);color:var(--text-primary);padding:8px 16px;border-radius:9px;font-size:12px;font-weight:500;z-index:9999;opacity:0;transition:opacity .22s;pointer-events:none;white-space:nowrap}
+    .toast.show{opacity:1}
+    .spin-wrap{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+    .spin{width:26px;height:26px;border:3px solid var(--border-strong);border-top-color:var(--fill-accent);border-radius:50%;animation:sp .7s linear infinite}
+    @keyframes sp{to{transform:rotate(360deg)}}
+    .sync-indicator{position:fixed;top:14px;right:14px;font-size:11px;padding:4px 8px;border-radius:12px;background:var(--bg-success);color:var(--text-success);border:0.5px solid var(--border-success);display:flex;align-items:center;gap:4px}
+    .sync-dot{width:4px;height:4px;border-radius:50%;background:var(--text-success);animation:pulse 1.5s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+    @media(max-width:560px){.cgrid{grid-template-columns:1fr 1fr}.fgrid{grid-template-columns:1fr}.fgrid .full{grid-column:1}.sstats{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <h2 class="sr-only">MediTrack ERP — medicine inventory, expiry and sales management</h2>
+  <div id="R"></div>
+  <div id="T" class="toast"></div>
+  <div id="sync-status" class="sync-indicator" style="display:none"><div class="sync-dot"></div>Syncing...</div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js"></script>
+
+  <script>
+    // Firebase Configuration - Replace with your Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      authDomain: "meditrack-erp-xxxxx.firebaseapp.com",
+      databaseURL: "https://meditrack-erp-xxxxx.firebaseio.com",
+      projectId: "meditrack-erp-xxxxx",
+      storageBucket: "meditrack-erp-xxxxx.appspot.com",
+      messagingSenderId: "xxxxxxxxxxxxx",
+      appId: "1:xxxxxxxxxxxxx:web:xxxxxxxxxxxxxxxx"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    const LK = { u: 'mt3_users', m: 'mt3_meds', s: 'mt3_sales' };
+    const DEFADMIN = { uid: '_admin', name: 'Admin', email: 'admin@shop.com', pass: 'admin123', role: 'admin' };
+
+    function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null } catch { return null } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
+
+    function getSt(exp) {
+      const n = new Date(); n.setHours(0, 0, 0, 0); const d = new Date(exp);
+      if (d < n) return 'expired';
+      const m1 = new Date(n); m1.setMonth(m1.getMonth() + 1);
+      const m3 = new Date(n); m3.setMonth(m3.getMonth() + 3);
+      if (d <= m1) return 'critical'; if (d <= m3) return 'warning'; return 'ok';
+    }
+    const SM = { expired: { l: 'Expired', bg: '#fef2f2', c: '#dc2626', bc: '#fca5a5' }, critical: { l: '< 1 month', bg: '#fff7ed', c: '#ea580c', bc: '#fdba74' }, warning: { l: '< 3 months', bg: '#fffbeb', c: '#d97706', bc: '#fcd34d' }, ok: { l: 'Good', bg: null, c: null, bc: null } };
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }
+    function esc(s) { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML }
+    function $id(i) { return document.getElementById(i) }
+    let TT;
+    function toast(m, dur = 3000) { const el = $id('T'); el.textContent = m; el.classList.add('show'); clearTimeout(TT); TT = setTimeout(() => el.classList.remove('show'), dur) }
+
+    function showSyncStatus() {
+      $id('sync-status').style.display = 'flex';
+      clearTimeout(window.syncTimeout);
+      window.syncTimeout = setTimeout(() => $id('sync-status').style.display = 'none', 2000);
+    }
+
+    let S = { page: 'loading', aTab: 'signin', role: 'staff', ses: null, meds: [], sales: [], users: [], tab: 'inv', fSt: 'all', search: '', sc: 'expiry', sd: 'asc', modal: null, fd: {}, sq: 1, exM: '', le: '', lp: '', lerr: '', rn: '', re: '', rp: '', rerr: '' };
+    function set(p) { Object.assign(S, p); draw() }
+
+    function draw() {
+      const R = $id('R');
+      if (S.page === 'loading') { R.innerHTML = `<div class="spin-wrap"><div class="spin"></div><p style="font-size:12px;color:var(--text-muted)">Loading…</p></div>`; return }
+      if (S.page === 'login') { R.innerHTML = renderLogin(); bindLogin(); return }
+      R.innerHTML = renderApp(); bindApp();
+    }
+
+    function renderLogin() {
+      const t = S.aTab, isSI = t === 'signin';
+      return `<div class="auth-wrap"><div class="acard">
+    <div class="atop"><div class="ico">💊</div><h2>MediTrack ERP</h2><p>Medicine inventory management</p></div>
+    <div class="hint">Default admin login:<br><b>Email:</b> admin@shop.com<br><b>Password:</b> admin123</div>
+    <div class="tabs2">
+      <button class="t2${isSI ? ' on' : ''}" id="tsi">Sign in</button>
+      <button class="t2${!isSI ? ' on' : ''}" id="trg">Register staff</button>
+    </div>
+    ${isSI ? `
+    <div class="fg"><label>Email</label><input id="le" type="email" value="${esc(S.le)}" placeholder="admin@shop.com"/></div>
+    <div class="fg"><label>Password</label><input id="lp" type="password" value="${esc(S.lp)}" placeholder="admin123"/></div>
+    <button class="btn-auth" id="bsi">Sign in</button>
+    <div class="aerr" id="aerr">${esc(S.lerr)}</div>
+    ` : `
+    <div class="fg"><label>Full name</label><input id="rn" value="${esc(S.rn)}" placeholder="Staff name"/></div>
+    <div class="fg"><label>Email</label><input id="re" type="email" value="${esc(S.re)}" placeholder="staff@email.com"/></div>
+    <div class="fg"><label>Password</label><input id="rp" type="password" value="${esc(S.rp)}" placeholder="Min 6 characters"/></div>
+    <div class="fg"><label>Role</label></div>
+    <div class="rrow">
+      <div class="ropt${S.role === 'staff' ? ' on' : ''}" id="rstf"><span class="ri">👨‍⚕️</span>Staff</div>
+      <div class="ropt${S.role === 'admin' ? ' on' : ''}" id="radm"><span class="ri">👑</span>Admin</div>
+    </div>
+    <button class="btn-auth" id="brg">Create account</button>
+    <div class="aerr" id="aerr">${esc(S.rerr)}</div>
+    `}
+    </div></div>`
+    }
+
+    function bindLogin() {
+      $id('tsi').onclick = () => set({ aTab: 'signin', lerr: '', rerr: '' });
+      $id('trg').onclick = () => set({ aTab: 'register', lerr: '', rerr: '' });
+      if (S.aTab === 'signin') {
+        $id('le').oninput = e => S.le = e.target.value;
+        $id('lp').oninput = e => S.lp = e.target.value;
+        $id('le').onkeydown = e => { if (e.key === 'Enter') signIn() };
+        $id('lp').onkeydown = e => { if (e.key === 'Enter') signIn() };
+        $id('bsi').onclick = signIn;
+      } else {
+        $id('rn').oninput = e => S.rn = e.target.value;
+        $id('re').oninput = e => S.re = e.target.value;
+        $id('rp').oninput = e => S.rp = e.target.value;
+        $id('rstf').onclick = () => set({ role: 'staff' });
+        $id('radm').onclick = () => set({ role: 'admin' });
+        $id('brg').onclick = register;
+      }
+    }
+
+    function signIn() {
+      const email = (S.le || '').trim().toLowerCase(), pass = S.lp || '';
+      if (!email || !pass) { set({ lerr: 'Email and password required.' }); return }
+      if (email === DEFADMIN.email && pass === DEFADMIN.pass) { launch({ uid: DEFADMIN.uid, name: DEFADMIN.name, email: DEFADMIN.email, role: 'admin' }); return }
+      const users = lsGet(LK.u) || [];
+      const u = users.find(x => x.email.toLowerCase() === email && x.pass === pass);
+      if (!u) { set({ lerr: 'Wrong email or password. Try: admin@shop.com / admin123' }); return }
+      launch({ uid: u.uid, name: u.name, email: u.email, role: u.role });
+    }
+
+    function register() {
+      const name = (S.rn || '').trim(), email = (S.re || '').trim().toLowerCase(), pass = S.rp || '';
+      if (!name || !email || !pass) { set({ rerr: 'All fields required.' }); return }
+      if (pass.length < 6) { set({ rerr: 'Password must be at least 6 characters.' }); return }
+      const users = lsGet(LK.u) || [];
+      if (email === DEFADMIN.email || users.find(u => u.email.toLowerCase() === email)) { set({ rerr: 'Email already in use.' }); return }
+      const nu = { uid: uid(), name, email, pass, role: S.role, createdAt: new Date().toISOString() };
+      users.push(nu);
+      lsSet(LK.u, users);
+      toast('Account created. Welcome, ' + name + '!');
+      launch({ uid: nu.uid, name, email, role: S.role });
+    }
+
+    function launch(ses) {
+      const meds = lsGet(LK.m) || [];
+      const sales = lsGet(LK.s) || [];
+      const users = lsGet(LK.u) || [];
+      set({ page: 'app', ses, meds, sales, users, le: '', lp: '', lerr: '', rn: '', re: '', rp: '', rerr: '' });
+      syncWithFirebase();
+    }
+
+    function syncWithFirebase() {
+      if (!S.ses) return;
+      showSyncStatus();
+      
+      // Listen for changes in meds
+      db.ref('shops/' + SHOP_ID + '/meds').on('value', snap => {
+        const data = snap.val();
+        if (data) {
+          const meds = Object.values(data);
+          lsSet(LK.m, meds);
+          set({ meds });
+        }
+      }, err => console.error('Sync error:', err));
+
+      // Listen for changes in sales
+      db.ref('shops/' + SHOP_ID + '/sales').on('value', snap => {
+        const data = snap.val();
+        if (data) {
+          const sales = Object.values(data);
+          lsSet(LK.s, sales);
+          set({ sales });
+        }
+      }, err => console.error('Sync error:', err));
+    }
+
+    function pushToFirebase(dataType, data) {
+      if (!S.ses) return;
+      showSyncStatus();
+      db.ref('shops/' + SHOP_ID + '/' + dataType).set(data).catch(err => {
+        console.error('Push error:', err);
+        toast('Failed to sync to cloud');
+      });
+    }
+
+    // Get or create shop ID (based on first user logged in)
+    const SHOP_ID = localStorage.getItem('shop_id') || uid();
+    localStorage.setItem('shop_id', SHOP_ID);
+
+    function renderApp() {
+      const isA = S.ses.role === 'admin';
+      return renderHdr(isA) + renderCards() + renderTabs(isA) + `<div class="panel">${S.tab === 'inv' ? renderInv(isA) : S.tab === 'exp' ? renderExp() : S.tab === 'sales' ? renderSales() : S.tab === 'users' && isA ? renderUsers() : ''}</div>${S.modal ? renderModal() : ''}`
+    }
+
+    function renderHdr(isA) {
+      return `<div class="hdr">
+    <div class="hdr-l"><span style="font-size:18px">💊</span><span class="hdr-logo">MediTrack ERP</span><div class="live-pill"><div class="ldot"></div>Live</div></div>
+    <div class="hdr-r">
+      <div class="hdr-u"><b>${esc(S.ses.name || S.ses.email)}</b><span class="rb ${isA ? 'ra' : 'rs'}">${isA ? '👑 Admin' : 'Staff'}</span></div>
+      <button class="bout" id="bout">Sign out</button>
+    </div></div>`
+    }
+
+    function renderCards() {
+      const c = { expired: 0, critical: 0, warning: 0, ok: 0 };
+      S.meds.forEach(m => c[getSt(m.expiry)]++);
+      const f = S.fSt;
+      return `<div class="cgrid">
+    <div class="sc sc-e" id="cd-e" style="${f === 'expired' ? 'outline:2px solid #dc2626;outline-offset:-1px' : ''}"><div class="si">🚫</div><div class="sn">${c.expired}</div><div class="sl">Expired</div></div>
+    <div class="sc sc-c" id="cd-c" style="${f === 'critical' ? 'outline:2px solid #ea580c;outline-offset:-1px' : ''}"><div class="si">🔴</div><div class="sn">${c.critical}</div><div class="sl">< 1 month</div></div>
+    <div class="sc sc-w" id="cd-w" style="${f === 'warning' ? 'outline:2px solid #d97706;outline-offset:-1px' : ''}"><div class="si">🟡</div><div class="sn">${c.warning}</div><div class="sl">< 3 months</div></div>
+    <div class="sc sc-o" id="cd-o" style="${f === 'ok' ? 'outline:2px solid #16a34a;outline-offset:-1px' : ''}"><div class="si">✅</div><div class="sn">${c.ok}</div><div class="sl">Good stock</div></div>
+    </div>`
+    }
+
+    function renderTabs(isA) {
+      const tabs = [['inv', '📋 Inventory'], ['exp', '📅 Expiry'], ['sales', '🛒 Sales']];
+      if (isA) tabs.push(['users', '👥 Users']);
+      return `<div class="trow">${tabs.map(([k, l]) => `<button class="tb${S.tab === k ? ' on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>`
+    }
+
+    function renderInv(isA) {
+      let list = S.meds.map(m => ({ ...m, st: getSt(m.expiry) }));
+      const q = (S.search || '').toLowerCase();
+      if (q) list = list.filter(m => ((m.name || '') + (m.batch || '') + (m.supplier || '')).toLowerCase().includes(q));
+      if (S.fSt !== 'all') list = list.filter(m => m.st === S.fSt);
+      list.sort((a, b) => { let av = a[S.sc] ?? '', bv = b[S.sc] ?? ''; if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase() } return S.sd === 'asc' ? (av > bv ? 1 : -1) : (av < bv ? 1 : -1) });
+      const si = c => S.sc === c ? (S.sd === 'asc' ? ' ↑' : ' ↓') : '';
+      return `<div class="toolbar">
+    <input id="isrc" value="${esc(S.search)}" placeholder="Search name, batch, supplier…"/>
+    <select id="ifl">
+      <option value="all"${S.fSt === 'all' ? ' selected' : ''}>All status</option>
+      <option value="expired"${S.fSt === 'expired' ? ' selected' : ''}>Expired</option>
+      <option value="critical"${S.fSt === 'critical' ? ' selected' : ''}>Critical</option>
+      <option value="warning"${S.fSt === 'warning' ? ' selected' : ''}>Warning</option>
+      <option value="ok"${S.fSt === 'ok' ? ' selected' : ''}>Good</option>
+    </select>
+    <button class="btn-csv" id="bcsv">↓ CSV</button>
+    <button class="btn-add" id="badd">+ Add</button>
+    </div>
+    <div class="tw"><table>
+    <thead><tr>
+    <th data-s="name">Name${si('name')}</th>
+    <th data-s="batch">Batch${si('batch')}</th>
+    <th data-s="supplier">Supplier${si('supplier')}</th>
+    <th data-s="category">Category${si('category')}</th>
+    <th data-s="location">📦 Box${si('location')}</th>
+    <th data-s="qty">Qty${si('qty')}</th>
+    <th data-s="mrp">MRP ₹${si('mrp')}</th>
+    <th data-s="expiry">Expiry${si('expiry')}</th>
+    <th>Status</th><th>Actions</th>
+    </tr></thead>
+    <tbody>${list.length ? list.map(m => {
+        const st = SM[m.st];
+        const bg = st.bg || 'var(--bg-success)', c = st.c || 'var(--text-success)', bc = st.bc || 'var(--border-success)';
+        return `<tr>
+    <td><b>${esc(m.name)}</b></td>
+    <td style="font-family:monospace;color:var(--text-accent);font-size:11px">${esc(m.batch)}</td>
+    <td>${esc(m.supplier || '—')}</td>
+    <td><span class="bc bc-cat">${esc(m.category || '—')}</span></td>
+    <td><span class="bc bc-loc">${esc(m.location || '—')}</span></td>
+    <td class="${m.qty <= 10 ? 'ql' : 'qo'}">${m.qty}</td>
+    <td>₹${m.mrp}</td>
+    <td><b>${m.expiry}</b></td>
+    <td><span class="sbadge" style="background:${bg};color:${c};border-color:${bc}">${st.l}</span></td>
+    <td style="white-space:nowrap">
+    <button class="ba ba-s" data-sell="${m.uid}">🛒</button>
+    ${isA ? `<button class="ba ba-e" data-edit="${m.uid}">✏️</button><button class="ba ba-d" data-del="${m.uid}">🗑️</button>` : ''}
+    </td></tr>`
+      }).join('') : `<tr class="etr"><td colspan="10">No medicines found. Click <b>+ Add</b> to begin.</td></tr>`}
+    </tbody></table></div>`
+    }
+
+    function renderExp() {
+      const months = [...new Set(S.meds.map(m => (m.expiry || '').slice(0, 7)).filter(Boolean))].sort();
+      const mo = S.exM;
+      const list = mo ? S.meds.filter(m => (m.expiry || '').startsWith(mo)).map(m => ({ ...m, st: getSt(m.expiry) })) : [];
+      return `<div class="exp-tb">
+    <label>Expiry month:</label>
+    <select id="exms"><option value="">— Select month —</option>${months.map(m => `<option value="${m}"${mo === m ? ' selected' : ''}>${m}</option>`).join('')}</select>
+    ${mo ? `<span style="font-size:11px;color:var(--text-muted)">${list.length} product(s)</span>` : ''}
+    </div>
+    ${!mo ? `<div class="exp-em">📆 Select a month to view expiring medicines</div>` :
+        !list.length ? `<div class="exp-em">📭 No medicines expire in ${mo}</div>` :
+          `<div class="tw"><table>
+    <thead><tr style="background:#fffbeb;border-bottom:0.5px solid #fcd34d">
+    <th style="color:#92400e">Name</th><th style="color:#92400e">Batch</th><th style="color:#92400e">Supplier</th>
+    <th style="color:#92400e">📦 Box</th><th style="color:#92400e">Qty</th><th style="color:#92400e">MRP</th>
+    <th style="color:#92400e">Expiry</th><th style="color:#92400e">Status</th>
+    </tr></thead>
+    <tbody>${list.map(m => { const st = SM[m.st]; const bg = st.bg || 'var(--bg-success)', c = st.c || 'var(--text-success)', bc = st.bc || 'var(--border-success)'; return `<tr>
+    <td><b>${esc(m.name)}</b></td>
+    <td style="font-family:monospace;color:var(--text-accent);font-size:11px">${esc(m.batch)}</td>
+    <td>${esc(m.supplier || '—')}</td>
+    <td><span class="bc bc-loc">${esc(m.location || '—')}</span></td>
+    <td>${m.qty}</td><td>₹${m.mrp}</td><td><b>${m.expiry}</b></td>
+    <td><span class="sbadge" style="background:${bg};color:${c};border-color:${bc}">${st.l}</span></td>
+    </tr>` }).join('')}</tbody></table></div>`}`
+    }
+
+    function renderSales() {
+      const tot = S.sales.reduce((a, x) => a + (x.total || 0), 0);
+      const units = S.sales.reduce((a, x) => a + (x.qty || 0), 0);
+      return `<div class="sstats">
+    <div class="sst"><div class="sv">${S.sales.length}</div><div class="sl">Transactions</div></div>
+    <div class="sst"><div class="sv">${units}</div><div class="sl">Units sold</div></div>
+    <div class="sst"><div class="sv">₹${tot.toFixed(2)}</div><div class="sl">Revenue</div></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:9px"><button class="btn-csv" id="bscsv">↓ Export sales</button></div>
+    <div class="tw"><table>
+    <thead><tr><th>#</th><th>Date</th><th>Medicine</th><th>Batch</th><th>Sold by</th><th>Qty</th><th>MRP</th><th>Total</th><th>Stock after</th></tr></thead>
+    <tbody>${S.sales.length ? S.sales.map((x, i) => `<tr>
+    <td>${i + 1}</td>
+    <td style="font-size:11px;white-space:nowrap;color:var(--text-muted)">${esc(x.date || '')}</td>
+    <td><b>${esc(x.medName)}</b></td>
+    <td style="font-family:monospace;color:var(--text-accent);font-size:11px">${esc(x.batch)}</td>
+    <td style="color:var(--text-secondary)">${esc(x.soldBy || '')}</td>
+    <td style="color:#7c3aed;font-weight:500">${x.qty}</td>
+    <td>₹${x.mrp}</td>
+    <td style="color:var(--text-success);font-weight:500">₹${(x.total || 0).toFixed(2)}</td>
+    <td>${x.stockAfter === 0 ? '<span style="color:var(--text-danger);font-weight:500">0 (removed)</span>' : x.stockAfter}</td>
+    </tr>` ).join('') : `<tr class="etr"><td colspan="9">No sales recorded yet.</td></tr>`}
+    </tbody></table></div>`
+    }
+
+    function renderUsers() {
+      const all = [DEFADMIN, ...(lsGet(LK.u) || [])];
+      return `<div style="font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:9px">Registered accounts (${all.length})</div>
+    ${all.map(u => `<div class="uc">
+    <div class="uav">${(u.name || u.email || '?')[0].toUpperCase()}</div>
+    <div><div style="font-weight:500;font-size:12px;color:var(--text-primary)">${esc(u.name || '—')}</div><div style="font-size:11px;color:var(--text-muted)">${esc(u.email)}</div></div>
+    <span class="rb ${u.role === 'admin' ? 'ra' : 'rs'}" style="margin-left:auto">${u.role === 'admin' ? '👑 Admin' : 'Staff'}</span>
+    </div>` ).join('')}`
+    }
+
+    function renderModal() {
+      const m = S.modal, fd = S.fd;
+      if (m.t === 'add' || m.t === 'edit') {
+        return `<div class="mbg"><div class="modal">
+    <h3>${m.t === 'add' ? 'Add new medicine' : 'Edit medicine'}</h3>
+    <div class="fgrid">
+    <div class="mfg"><label>Medicine name *</label><input id="fn" value="${esc(fd.name || '')}"/></div>
+    <div class="mfg"><label>Batch number *</label><input id="fb" value="${esc(fd.batch || '')}"/></div>
+    <div class="mfg"><label>Supplier</label><input id="fsu" value="${esc(fd.supplier || '')}"/></div>
+    <div class="mfg"><label>Category</label><input id="fcat" value="${esc(fd.category || '')}"/></div>
+    <div class="mfg full"><label>📦 Box / Location</label><input id="floc" value="${esc(fd.location || '')}" placeholder="Box A, Rack 2, Shelf B…"/></div>
+    <div class="mfg"><label>Quantity</label><input id="fqt" type="number" min="0" value="${fd.qty ?? 0}"/></div>
+    <div class="mfg"><label>MRP (₹)</label><input id="fmr" type="number" min="0" step="0.01" value="${fd.mrp ?? 0}"/></div>
+    <div class="mfg full"><label>Expiry month *</label><input id="fex" type="month" value="${(fd.expiry || '').slice(0, 7)}"/></div>
+    </div>
+    <div class="ma"><button class="btn-c" id="mcan">Cancel</button><button class="btn-sv" id="msav">Save</button></div>
+    </div></div>`
+      }
+      if (m.t === 'del') {
+        return `<div class="mbg"><div class="modal" style="max-width:290px;text-align:center">
+    <div style="font-size:26px;margin-bottom:8px">🗑️</div>
+    <h3>Delete this medicine?</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">This cannot be undone.</p>
+    <div class="ma" style="justify-content:center"><button class="btn-c" id="mcan">Cancel</button><button class="btn-dl" id="mdel">Delete</button></div>
+    </div></div>`
+      }
+      if (m.t === 'sell') {
+        const med = m.d, q = S.sq || 1, tot = (q * (med.mrp || 0)).toFixed(2);
+        return `<div class="mbg"><div class="modal" style="max-width:340px">
+    <h3>Record sale</h3>
+    <div class="si-box">
+    <div class="si-nm">${esc(med.name)}</div>
+    <div class="si-meta"><span>Batch: <b>${esc(med.batch)}</b></span><span>Stock: <b>${med.qty}</b></span><span>MRP: <b>₹${med.mrp}</b></span></div>
+    </div>
+    <div class="sr"><label>Qty to sell:</label><input type="number" id="sqty" value="${q}" min="1" max="${med.qty}"/></div>
+    <div class="stot">Total: ₹${tot}</div>
+    <div class="swarn">${q > med.qty ? 'Only ' + med.qty + ' units available!' : ''}</div>
+    <div class="ma"><button class="btn-c" id="mcan">Cancel</button><button class="btn-sk" id="msel">Confirm sale</button></div>
+    </div></div>`
+      }
+      return ''
+    }
+
+    function bindApp() {
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal) set({ modal: null }) });
+      $id('bout').onclick = () => set({ page: 'login', ses: null, le: '', lp: '', lerr: '' });
+      [['cd-e', 'expired'], ['cd-c', 'critical'], ['cd-w', 'warning'], ['cd-o', 'ok']].forEach(([id, k]) => {
+        const el = $id(id); if (el) el.onclick = () => set({ fSt: S.fSt === k ? 'all' : k, tab: 'inv' });
+      });
+      document.querySelectorAll('.tb').forEach(b => { b.onclick = () => set({ tab: b.dataset.t }) });
+      if (S.tab === 'inv') {
+        const si = $id('isrc'); if (si) si.oninput = e => set({ search: e.target.value });
+        const sf = $id('ifl'); if (sf) sf.onchange = e => set({ fSt: e.target.value });
+        document.querySelectorAll('th[data-s]').forEach(th => {
+          th.onclick = () => { const c = th.dataset.s; set({ sc: c, sd: S.sc === c && S.sd === 'asc' ? 'desc' : 'asc' }) };
+        });
+        const ba = $id('badd'); if (ba) ba.onclick = () => set({ modal: { t: 'add' }, fd: {} });
+        const bc = $id('bcsv'); if (bc) bc.onclick = expCSV;
+        document.querySelectorAll('.ba-s[data-sell]').forEach(b => {
+          b.onclick = () => { const m = S.meds.find(x => x.uid === b.dataset.sell); if (m) set({ modal: { t: 'sell', d: m }, sq: 1 }) }
+        });
+        document.querySelectorAll('.ba-e[data-edit]').forEach(b => {
+          b.onclick = () => { const m = S.meds.find(x => x.uid === b.dataset.edit); if (m) set({ modal: { t: 'edit', d: m }, fd: { ...m } }) }
+        });
+        document.querySelectorAll('.ba-d[data-del]').forEach(b => {
+          b.onclick = () => set({ modal: { t: 'del', d: { uid: b.dataset.del } } })
+        });
+      }
+      if (S.tab === 'exp') { const em = $id('exms'); if (em) em.onchange = e => set({ exM: e.target.value }) }
+      if (S.tab === 'sales') { const bs = $id('bscsv'); if (bs) bs.onclick = expSalesCSV }
+      if (S.modal) {
+        const mc = $id('mcan'); if (mc) mc.onclick = () => set({ modal: null });
+        if (S.modal.t === 'add' || S.modal.t === 'edit') {
+          [['fn', 'name'], ['fb', 'batch'], ['fsu', 'supplier'], ['fcat', 'category'], ['floc', 'location'], ['fqt', 'qty'], ['fmr', 'mrp'], ['fex', 'expiry']].forEach(([id, k]) => {
+            const el = $id(id); if (el) el.oninput = e => { S.fd[k] = e.target.value };
+          });
+          const ms = $id('msav'); if (ms) ms.onclick = saveMed;
+        }
+        if (S.modal.t === 'del') { const md = $id('mdel'); if (md) md.onclick = confDel }
+        if (S.modal.t === 'sell') {
+          const sq = $id('sqty'); if (sq) sq.oninput = e => { S.sq = parseInt(e.target.value) || 1; draw() };
+          const mso = $id('msel'); if (mso) mso.onclick = confSell;
+        }
+      }
+    }
+
+    function saveMed() {
+      const fd = S.fd;
+      const name = (fd.name || '').trim(), batch = (fd.batch || '').trim(), expM = (fd.expiry || '').slice(0, 7);
+      if (!name || !batch || !expM) { toast('Name, batch and expiry are required.'); return }
+      if (name.length < 2) { toast('Medicine name must be at least 2 characters.'); return }
+      if (batch.length < 2) { toast('Batch number must be at least 2 characters.'); return }
+      const qty = parseInt(fd.qty) || 0;
+      if (qty < 0) { toast('Quantity cannot be negative.'); return }
+      const mrp = parseFloat(fd.mrp) || 0;
+      if (mrp < 0) { toast('MRP cannot be negative.'); return }
+      const [y, mo] = expM.split('-');
+      const expiry = `${expM}-${String(new Date(+y, +mo, 0).getDate()).padStart(2, '0')}`;
+      const meds = [...S.meds];
+      const entry = { name, batch, supplier: (fd.supplier || '').trim(), category: (fd.category || '').trim(), location: (fd.location || '').trim(), qty, mrp, expiry };
+      if (S.modal.t === 'edit') {
+        const i = meds.findIndex(m => m.uid === S.modal.d.uid);
+        meds[i] = { ...meds[i], ...entry, updatedAt: new Date().toISOString() };
+        toast('Medicine updated.');
+      } else {
+        meds.push({ uid: uid(), ...entry, createdAt: new Date().toISOString() });
+        toast('Medicine added.');
+      }
+      lsSet(LK.m, meds);
+      pushToFirebase('meds', meds);
+      set({ meds, modal: null, fd: {} });
+    }
+
+    function confDel() {
+      const meds = S.meds.filter(m => m.uid !== S.modal.d.uid);
+      lsSet(LK.m, meds);
+      pushToFirebase('meds', meds);
+      toast('Medicine deleted.');
+      set({ meds, modal: null });
+    }
+
+    function confSell() {
+      const med = S.modal.d, qty = parseInt(S.sq) || 0;
+      if (qty <= 0) { toast('Enter a valid quantity.'); return }
+      if (qty > med.qty) { toast('Not enough stock!'); return }
+      const newQty = med.qty - qty;
+      let meds = [...S.meds];
+      if (newQty === 0) meds = meds.filter(m => m.uid !== med.uid);
+      else { const i = meds.findIndex(m => m.uid === med.uid); meds[i] = { ...meds[i], qty: newQty, updatedAt: new Date().toISOString() } }
+      const sale = { uid: uid(), medName: med.name, batch: med.batch, qty, mrp: med.mrp, total: qty * med.mrp, stockAfter: newQty, soldBy: S.ses.name || S.ses.email, date: new Date().toLocaleString('en-IN') };
+      const sales = [sale, ...S.sales];
+      lsSet(LK.m, meds);
+      lsSet(LK.s, sales);
+      pushToFirebase('meds', meds);
+      pushToFirebase('sales', sales);
+      toast(newQty === 0 ? `Sold ${qty} units. Stock depleted and removed.` : `Sold ${qty} units. ${newQty} remaining.`);
+      set({ meds, sales, modal: null });
+    }
+
+    function dlCSV(rows, name) {
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = name + '_' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+    }
+    function expCSV() { dlCSV([['Name', 'Batch', 'Supplier', 'Category', 'Box/Location', 'Qty', 'MRP', 'Expiry', 'Status'], ...S.meds.map(m => [m.name, m.batch, m.supplier || '', m.category || '', m.location || '', m.qty, m.mrp, m.expiry, getSt(m.expiry)])], 'Inventory') }
+    function expSalesCSV() { dlCSV([['#', 'Date', 'Medicine', 'Batch', 'Sold By', 'Qty', 'MRP', 'Total', 'Stock After'], ...S.sales.map((s, i) => [i + 1, s.date || '', s.medName, s.batch, s.soldBy || '', s.qty, s.mrp, (s.total || 0).toFixed(2), s.stockAfter])], 'Sales') }
+
+    set({ page: 'login' });
+  </script>
+</body>
+</html>
